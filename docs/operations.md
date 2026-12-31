@@ -2,10 +2,10 @@
 
 ## Native Windows
 
-Run from the inner billsahi folder in PowerShell. Install Python 3.12 and Node 24 or newer before a fresh setup. The setup script uses a local virtual environment and frontend dependencies. The Semantic switch downloads the pinned quantized MiniLM model into models/minilm. Omit it for the smallest install. A restart is needed after a model change.
+Open PowerShell in the folder containing README.md. Docker and WSL2 are optional. Install Python 3.12 and Node 24 or newer before a fresh setup. The setup script uses a local virtual environment and frontend dependencies. The optional -Semantic switch downloads the pinned quantized MiniLM model into models/minilm. Omit it for the smallest install. A restart is needed after a model change.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -Dev -Semantic
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
@@ -22,17 +22,19 @@ SQLite is the default. On an empty SQLite installation the uploader, reviewer an
 
 ## Optional containers
 
-Compose needs the same .env plus a separate URL-safe POSTGRES_PASSWORD in the shell environment. The database password is a Compose substitution, outside the application settings contract. Use a randomly generated value and retain it privately for the lifetime of the volume. If Docker is already available, run the following from the project root.
+Skip this section on a native Windows install. The files in [deploy](../deploy) are for future container hosting. Compose needs the same .env plus a separate URL-safe POSTGRES_PASSWORD in the shell environment. The database password is a Compose substitution, outside the application settings contract. Use a randomly generated value and retain it privately for the lifetime of the volume. If Docker is already available, run the following from the project root.
 
 ```powershell
-docker compose up --build -d
-docker compose ps
-docker compose down
+docker compose -p billsahi -f deploy/compose.yaml up --build -d
+docker compose -p billsahi -f deploy/compose.yaml ps
+docker compose -p billsahi -f deploy/compose.yaml down
 ```
 
 The app binds the host loopback interface. The two named volumes retain the database and files. The lightweight image leaves out optional model weights. To add them, mount the appropriate model folders read-only under /app/models. For a small hosted installation use one persistent VM or a single container with a persistent volume and PostgreSQL. Avoid ephemeral filesystems and scale-to-zero workers. Keep the app private behind an HTTPS reverse proxy, set COOKIE_SECURE=true, limit request sizes and login traffic there, and disable access logging of query values. Check health at /api/health and run an upload smoke test using a fictional invoice. Set AUTO_APPROVE=false during validation. Hosting and model license suitability require separate review.
 
 ## Checks
+
+Install test dependencies once with `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -Dev -Semantic`. The default test workflow runs without Docker.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
@@ -43,7 +45,7 @@ The app binds the host loopback interface. The two named volumes retain the data
 .\.venv\Scripts\python.exe ml\local_layout.py --count 24
 ```
 
-The browser fixture starts a temporary server on port 8123 and writes fictional screenshots to docs/screenshots/upgrade. Tests and document evaluation force a disposable SQLite database. For a disposable Windows PostgreSQL smoke test using local binaries, run the following. This creates a temporary password-protected cluster on loopback port 55483, runs API checks and stops it. No Windows service is installed.
+The browser fixture starts a temporary server on port 8123 and writes fictional screenshots to docs/screenshots. Tests and document evaluation force a disposable SQLite database. For a disposable Windows PostgreSQL smoke test using local binaries, run the following. This creates a temporary password-protected cluster on loopback port 55483, runs API checks and stops it. No Windows service is installed.
 
 ```powershell
 npm.cmd install --prefix .venv/pg --ignore-scripts @embedded-postgres/windows-x64@17.12.0-beta.19

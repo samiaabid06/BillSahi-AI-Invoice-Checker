@@ -15,7 +15,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-SHOTS = ROOT / "docs" / "screenshots" / "upgrade"
+SHOTS = ROOT / "docs" / "screenshots"
 PORT = 8123
 URL = f"http://127.0.0.1:{PORT}"
 PASSWORD = secrets.token_urlsafe(12)
@@ -66,12 +66,11 @@ def flow(page) -> None:
     upload(page, history)
     wait_until_done(page)
     upload(page, bills)
-    page.locator(".progress li.now", has_text="Read text").first.wait_for(timeout=300_000)
-    page.locator(".status.warn").nth(1).wait_for(timeout=300_000)
-    page.locator(".progress li.now", has_text="Read text").first.wait_for(timeout=300_000)
-    shot("upload")
+    # Fast workers can finish OCR between UI polls. Assert the final outcomes.
     wait_until_done(page)
+    expect(page.locator(".status.warn")).to_have_count(4)
     expect(page.get_by_text("Not processed")).to_have_count(1)
+    shot("upload")
     page.goto(f"{URL}/review")
     expect(page.get_by_role("heading", name="Your role cannot open this page")).to_be_visible()
     page.get_by_role("link", name="Go to my page").click()

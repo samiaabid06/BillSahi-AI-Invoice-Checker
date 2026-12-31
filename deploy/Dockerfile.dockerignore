@@ -10,8 +10,6 @@
 !backend/requirements.txt
 !ml/
 !ml/results/
-!ml/results/synthetic-*.json
-!ml/results/layout-ocr.json
 **/__pycache__/
 **/.env*
 

@@ -13,9 +13,9 @@
 
 **BillSahi** helps accounts teams review Indian GST invoices. It reads PDFs and photos, reconciles line items and taxes, and compares bills with purchase orders and goods receipts. Reviewers can see the original document beside the extracted values, correct mistakes and record why they approved or rejected a bill.
 
-**Runs locally on Windows. Docker is optional.** The default setup uses SQLite and CPU-based OCR. It requires no WSL, GPU or paid API. BillSahi records decisions and never initiates payments.
+**Runs directly on Windows. No Docker or WSL2 required.** The default app uses SQLite and CPU-based OCR. It needs no GPU or paid API. BillSahi records decisions and never initiates payments.
 
-[![BillSahi home page showing the invoice checking workflow](docs/screenshots/upgrade/home.png)](docs/screenshots/upgrade/home.png)
+[![BillSahi home page showing the invoice checking workflow](docs/screenshots/home.png)](docs/screenshots/home.png)
 
 ## Product tour
 
@@ -23,12 +23,12 @@ The screenshots below come from a Playwright run using [fictional invoices](samp
 
 | 01 · Batch upload | 02 · Purchasing |
 | --- | --- |
-| [![Upload queue showing OCR progress and invoice statuses](docs/screenshots/upgrade/upload.png)](docs/screenshots/upgrade/upload.png) | [![Purchase order and goods receipt register](docs/screenshots/upgrade/orders.png)](docs/screenshots/upgrade/orders.png) |
+| [![Upload queue showing OCR progress and invoice statuses](docs/screenshots/upload.png)](docs/screenshots/upload.png) | [![Purchase order and goods receipt register](docs/screenshots/orders.png)](docs/screenshots/orders.png) |
 | Upload several PDF, PNG or JPEG files and follow each job. | Record agreed prices, ordered units and partial deliveries. |
 
 | 03 · Invoice review | 04 · Financial dashboard |
 | --- | --- |
-| [![Invoice preview beside extracted fields, confidence and risk flags](docs/screenshots/upgrade/review.png)](docs/screenshots/upgrade/review.png) | [![Dashboard showing financial exposure, monthly spend, vendor rankings and searchable invoice register](docs/screenshots/upgrade/dashboard.png)](docs/screenshots/upgrade/dashboard.png) |
+| [![Invoice preview beside extracted fields, confidence and risk flags](docs/screenshots/review.png)](docs/screenshots/review.png) | [![Dashboard showing financial exposure, monthly spend, vendor rankings and searchable invoice register](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) |
 | Select a field to locate it on the invoice. Save corrections to rerun checks. | Inspect pending exposure, approved spend and vendor risk. Export records as CSV or Excel. |
 
 <details>
@@ -36,7 +36,7 @@ The screenshots below come from a Playwright run using [fictional invoices](samp
 
 | Sign in | Manage accounts |
 | --- | --- |
-| ![BillSahi sign-in form](docs/screenshots/upgrade/login.png) | ![User management and role assignments](docs/screenshots/upgrade/users.png) |
+| ![BillSahi sign-in form](docs/screenshots/login.png) | ![User management and role assignments](docs/screenshots/users.png) |
 
 </details>
 
@@ -47,13 +47,13 @@ Install [Python 3.12](https://www.python.org/downloads/), [Node.js 24](https://n
 ```powershell
 git clone https://github.com/samiaabid06/BillSahi-AI-Invoice-Checker.git
 cd BillSahi-AI-Invoice-Checker
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -Dev -Semantic
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
 Open [BillSahi](http://127.0.0.1:8000) or the [interactive API documentation](http://127.0.0.1:8000/api/docs). Press **Ctrl+C** in the server terminal to stop it.
 
-Setup creates a project virtual environment, builds the frontend and generates a private `.env` file on first use. Omit `-Semantic` to skip the optional MiniLM download. Omit `-Dev` if you do not need the test tools.
+Setup creates a project virtual environment, builds the frontend and generates a private `.env` file on first use. For later launches, run only `scripts\start.ps1`. Optional setup flags are `-Dev` for test tools and `-Semantic` for MiniLM duplicate detection.
 
 ### Try a duplicate invoice
 
@@ -64,7 +64,25 @@ Setup creates a project virtual environment, builds the frontend and generates a
 
 An empty SQLite database starts with these three demo accounts. They share the initial password. Use separate accounts and unique passwords before processing private documents. A fresh PostgreSQL database creates only the bootstrap administrator.
 
-## How decisions work
+## How to explain BillSahi
+
+1. **Read the invoice.** OCR extracts text and positions from a scan. Rules identify the supplier, amounts and GST details. An optional LayoutLMv3 model suggests missing fields.
+2. **Check the bill.** Compare totals, taxes, earlier invoices, purchase orders and delivered quantities. A risk score helps reviewers prioritize exceptions.
+3. **Record the decision.** A reviewer can correct values, approve or reject the invoice. The dashboard shows spend, open issues and processing times.
+
+| Folder | What to look at |
+| --- | --- |
+| [frontend](frontend/src) | React pages for uploading, reviewing and reporting |
+| [backend](backend/app) | FastAPI routes, invoice checks, storage and tests in [backend/tests](backend/tests) |
+| [ml](ml) and [models](models) | Training scripts, evaluation reports and the saved adapter |
+| [samples](samples) | Fictional invoices for a demo |
+| [scripts](scripts) | Windows setup, startup and verification |
+| [docs](docs) | Architecture, screenshots and operating instructions |
+| [deploy](deploy) | Optional Docker configuration for future hosting |
+
+<details>
+<summary>Decision flow and technical architecture</summary>
+
 
 ```mermaid
 flowchart LR
@@ -105,6 +123,8 @@ Risk scores range from **0 to 100**. Low covers 0–29, medium 30–59 and high 
 
 Read the [architecture notes](docs/architecture.md), [API reference](docs/api.md) and [environment settings](env-contract.md).
 
+</details>
+
 ## Evaluation
 
 **All reported model results are synthetic.** These are reproducible development checks on generated data. Real-world accuracy remains unmeasured.
@@ -132,7 +152,10 @@ The [Isolation Forest evaluation](ml/results/synthetic-amounts.json) used 240 ea
 | ---: | ---: | ---: | ---: |
 | 0.794 | 0.844 | 0.818 | 0.898 |
 
-### Reproduce the checks
+<details>
+<summary>Reproduce the checks</summary>
+
+Run setup with `-Dev -Semantic` before running the tests.
 
 The local Windows verification completed **75 pytest tests** and the Chromium workflow. The browser script uses a temporary database and regenerates the screenshots shown above.
 
@@ -143,6 +166,8 @@ The local Windows verification completed **75 pytest tests** and the Chromium wo
 .\.venv\Scripts\python.exe ml\evaluate_app.py --bills 30 --seed 7301
 .\.venv\Scripts\python.exe ml\evaluate_amounts.py
 ```
+
+</details>
 
 ### Fine-tuned LayoutLMv3
 
@@ -160,7 +185,8 @@ The [published checkpoint](models/gst-adapter) contains a rank-16 LoRA update to
 
 The hybrid matched the rules baseline on this single held-out layout. It preserves rule values and sends confident model suggestions for missing fields to a reviewer. These measurements are separate from the 30-document regression check above.
 
-#### Optional Windows model mode
+<details>
+<summary>Optional Windows model mode</summary>
 
 After the standard setup, run the following commands for **non-commercial use**. The first command downloads and verifies the pinned Microsoft base weights. The adapter is already included. Use port 8001 with a separate data folder if another instance is running.
 
@@ -171,11 +197,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Layout
 
 Run only one server per database and document folder. See the [model card](models/gst-adapter/README.md), [training and reproduction guide](docs/training.md) and [non-commercial base license](https://huggingface.co/microsoft/layoutlmv3-base).
 
+</details>
+
 ## Deployment
 
-**Docker is optional.** The PowerShell commands above run the full application directly on Windows. For a persistent server, configure PostgreSQL through `DB_URL` and keep uploaded files in a private, persistent `DATA_DIR`. Use one application worker, HTTPS and secure cookies. Back up the database and document storage together.
-
-For an optional container setup, prepare `.env`, set a private URL-safe `POSTGRES_PASSWORD` in your shell and run `docker compose up --build -d`. See the [operations guide](docs/operations.md) for configuration, volumes and shutdown. Container builds require separate verification.
+**Docker is optional.** Skip the [deploy folder](deploy) for local use, even if WSL2 is unavailable. It contains a Dockerfile for packaging the app and a Compose configuration for running it with PostgreSQL on a future host. See the [operations guide](docs/operations.md#optional-containers) if you choose that setup.
 
 ## Current limits
 

@@ -29,5 +29,3 @@ jobs:
         run: python -m playwright install --with-deps chromium --only-shell
       - if: runner.os == 'Linux'
         run: python scripts/take_screenshots.py
-      - if: runner.os == 'Linux'
-        run: docker build -t billsahi-ci .
