@@ -97,7 +97,7 @@ Risk scores range from **0 to 100**. Low covers 0–29, medium 30–59 and high 
 | --- | --- |
 | Web interface | React, Vite, React Router, Recharts |
 | API and processing | Python, FastAPI, Pydantic, single background worker |
-| Document intelligence | PDFium, OpenCV, RapidOCR, ONNX Runtime and field extraction rules |
+| Document intelligence | PDFium, OpenCV, RapidOCR, ONNX Runtime and an optional fine-tuned LayoutLMv3 adapter |
 | Risk models | RapidFuzz, optional MiniLM embeddings and scikit-learn Isolation Forest |
 | Persistence | SQLAlchemy, SQLite locally, PostgreSQL via psycopg, startup migrations |
 | Access control | Uploader, accountant, reviewer and admin roles, bcrypt and HTTP-only session cookies |
@@ -134,7 +134,7 @@ The [Isolation Forest evaluation](ml/results/synthetic-amounts.json) used 240 ea
 
 ### Reproduce the checks
 
-The local Windows verification completed **72 pytest tests** and the Chromium workflow. The browser script uses a temporary database and regenerates the screenshots shown above.
+The local Windows verification completed **75 pytest tests** and the Chromium workflow. The browser script uses a temporary database and regenerates the screenshots shown above.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
@@ -144,11 +144,32 @@ The local Windows verification completed **72 pytest tests** and the Chromium wo
 .\.venv\Scripts\python.exe ml\evaluate_amounts.py
 ```
 
-### Training and datasets
+### Fine-tuned LayoutLMv3
 
-The default field extractor uses OCR and rules. The repository includes a [LayoutLMv3 training pipeline](ml/billsahi_ml/train.py) and [notebooks](ml/notebooks), with no fine-tuned checkpoint or measured LayoutLMv3 score. Run `.venv\Scripts\python ml\local_layout.py --count 24` to prepare synthetic examples with separate training, validation and test layouts.
+The [published checkpoint](models/gst-adapter) contains a rank-16 LoRA update to the final LayoutLMv3 feed-forward projection, a tuned layer normalization and an invoice token classifier. The run trained **265,751 parameters** on CPU for 18 epochs. It used 120 synthetic GST invoices for training, 20 for validation and 20 for testing, with separate layouts in each split. Epoch 6 was the first checkpoint to reach the best validation score.
 
-See [datasets, licensing and training instructions](docs/training.md) for the public dataset review, optional training setup and evaluation methodology.
+![Training loss and validation field macro F1 by epoch](docs/layout-training.svg)
+
+**What changed when OCR was included?** With [generator-provided words and boxes](ml/results/layout-adapter.json), both the adapter and rules achieved 1.0000 field macro F1. On the same [20 scans with RapidOCR](ml/results/layout-ocr.json), the adapter missed some tax amounts and GSTINs.
+
+| Extraction method | Field macro F1 | Invoices with all expected fields matched |
+| --- | ---: | ---: |
+| OCR + rules (default) | 0.9977 | 19/20 |
+| OCR + LayoutLMv3 adapter | 0.9799 | 14/20 |
+| OCR + rules and adapter suggestions | 0.9977 | 19/20 |
+
+The hybrid matched the rules baseline on this single held-out layout. It preserves rule values and sends confident model suggestions for missing fields to a reviewer. These measurements are separate from the 30-document regression check above.
+
+#### Optional Windows model mode
+
+After the standard setup, run the following commands for **non-commercial use**. The first command downloads and verifies the pinned Microsoft base weights. The adapter is already included. Use port 8001 with a separate data folder if another instance is running.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-layout.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1 -Layout
+```
+
+Run only one server per database and document folder. See the [model card](models/gst-adapter/README.md), [training and reproduction guide](docs/training.md) and [non-commercial base license](https://huggingface.co/microsoft/layoutlmv3-base).
 
 ## Deployment
 

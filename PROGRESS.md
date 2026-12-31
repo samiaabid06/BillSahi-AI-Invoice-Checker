@@ -15,12 +15,13 @@
 | Check | Observed |
 | --- | --- |
 | Existing tests | 62 passed in 61.43 s, one test client deprecation warning |
-| Final pytest | 72 passed in 122.00 s on native Windows, Python 3.12.10 |
+| Final pytest | 75 passed in 125.87 s on native Windows, Python 3.12.10 |
 | Browser | Chromium passed fictional batch upload, access denial, rejection, correction, approval, Excel and CSV downloads, pagination, search, ordering, receipt entry and a 390px width check on purchasing |
 | PostgreSQL | Temporary native 17.12 instance passed startup, authenticated ordering, receipt, listing, dashboard and register checks. Cluster stopped. |
 | Native app | PowerShell setup and start passed. UI HTTP 200, health ok, schema version 1, SQLite integrity ok. No demo invoices inserted into local ledger. |
 | Tooling | Vite build, pip check and Ruff F checks passed. Compose and CI YAML parsed. Docker and hosted Actions were not run. |
-| ML | See README and ml/results/synthetic-*.json. Prepared 24 disjoint-layout examples. No LayoutLMv3 training, no real data evaluation and no claim of fraud detection. |
+| ML | Trained a rank-16 LayoutLMv3 adapter for 18 epochs with 120 training, 20 validation and 20 test invoices. Selected epoch 6. Held-out OCR field macro F1 was 0.9799 for the adapter and 0.9977 for both rules and hybrid. Synthetic data only. |
+| Model smoke test | scripts/check_layout.py verified PDF upload, RapidOCR, adapter inference, invoice INV-2041, and database-backed dashboard metrics in a temporary app instance. |
 
 ## File inventory
 
@@ -44,9 +45,10 @@ Paths below are relative to the existing billsahi application. Generated depende
 
 ## Release checklist
 
-- [x] Separate private uploads, credentials, model weights, generated data and build dependencies from source through ignore rules.
+- [x] Exclude private uploads, credentials, pretrained base weights, generated data and build dependencies. Publish the synthetic-trained adapter under models/gst-adapter with attribution and license.
 - [x] Include sample documents, scripts, evaluation reports and upgraded screenshots. Configure Windows and Linux CI.
 - [x] Verified a dedicated BillSahi Git root and the existing GitHub repository.
 - [ ] Review the intended file list and licenses, run hosted CI and validate container builds in a Docker environment.
 - [ ] Provision deployment secrets, TLS, durable storage, backups and separate user accounts. Review approval policy on representative authorized invoices before enabling automatic approvals.
-- [ ] Train and independently validate LayoutLMv3 on suitable hardware. Less than 600 MB of physical memory was available during the local checks. The CPU OCR and rule path is active.
+- [x] Train the LayoutLMv3 adapter on CPU, plot the learning curves and evaluate the held-out synthetic layout using RapidOCR.
+- [ ] Evaluate generalization to authorized real invoices before operational use.

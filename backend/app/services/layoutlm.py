@@ -21,8 +21,35 @@ def available() -> bool:
     return _state["ready"]
 
 
+def engine_name() -> str:
+    if not available():
+        return "rules"
+    return "layoutlmv3-adapter" if "adapter" in _state else "layoutlmv3"
+
+
 def _load() -> bool:
     folder = get_settings().model_dir
+    if (folder / "adapter.json").is_file():
+        try:
+            from safetensors.torch import load_file
+            from .layout_adapter import Encoder, InvoiceAdapter
+            from .extraction import FIELD_NAMES
+            from ..config import ROOT
+
+            config = json.loads((folder / "adapter.json").read_text(encoding="utf8"))
+            labels = config["labels"]
+            expected = ["O"] + [f"{prefix}-{field.upper()}" for field in FIELD_NAMES for prefix in ("B", "I")]
+            if labels != expected or config["rank"] != 16:
+                raise ValueError("Incompatible adapter")
+            adapter = InvoiceAdapter(len(labels))
+            adapter.load_state_dict(load_file(folder / "adapter.safetensors"))
+            encoder = Encoder(ROOT / "models" / "layoutlmv3-base")
+            _state.update(encoder=encoder, adapter=adapter.eval(), labels=dict(enumerate(labels)))
+            log.info("GST LayoutLMv3 adapter ready on CPU.")
+            return True
+        except Exception as exc:
+            log.warning("GST adapter unavailable (%s). Using rules.", type(exc).__name__)
+            return False
     if not (folder / "config.json").exists():
         log.info("No trained model in %s. The rule extractor is used.", folder)
         return False
@@ -109,13 +136,16 @@ def extract(lines: list[Line], images: list) -> dict:
     from .extraction import FIELD_NAMES, Found, normalise
 
     found: dict[str, Found] = {}
-    id2label = {int(k): v for k, v in _state["model"].config.id2label.items()}
+    id2label = _state.get("labels") or {int(k): v for k, v in _state["model"].config.id2label.items()}
     for page, image in enumerate(images):
         page_lines = [line for line in lines if line.page == page]
         words, boxes, owner = to_words(page_lines)
         if not words:
             continue
-        chances = predict_words(_state["torch"], _state["processor"], _state["model"], Image.fromarray(image), words, boxes)
+        if "adapter" in _state:
+            chances = _state["encoder"].predict(_state["adapter"], Image.fromarray(image), words, boxes)
+        else:
+            chances = predict_words(_state["torch"], _state["processor"], _state["model"], Image.fromarray(image), words, boxes)
         for name, positions, confidence in spans(chances, id2label):
             name = name.lower()
             if name not in FIELD_NAMES:

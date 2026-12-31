@@ -31,4 +31,12 @@ def add_benchmarks(db:Session)->None:
             report=json.loads(path.read_text(encoding="utf8"))
             if report.get("source")=="synthetic":
                 db.merge(Benchmark(name=name,metrics={key:report[key] for key in keys}))
+    layout = ROOT / "ml" / "results" / "layout-ocr.json"
+    if layout.is_file():
+        report = json.loads(layout.read_text(encoding="utf8"))
+        if report.get("source") == "Synthetic GST scans with RapidOCR, test layout 7":
+            db.merge(Benchmark(name="layout-ocr", metrics={
+                "seed":report["seed"], "scans":report["adapter"]["bills"],
+                "scores":{key:report[key]["mean_f1"] for key in ("rules","adapter","hybrid")}
+            }))
     db.commit()

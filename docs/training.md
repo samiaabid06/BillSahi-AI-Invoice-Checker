@@ -1,5 +1,39 @@
 # Datasets and training
 
+## Reproduce the shipped adapter
+
+The [model card](../models/gst-adapter/README.md) lists the pinned base, training configuration, license and checksum. The local run used Python 3.12 on Windows and CPU inference. Start with the regular [Windows setup](../README.md#quick-start). The following setup installs PyTorch and its compatible tokenizer in a project-local directory. It does not replace the default OCR environment.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-layout.ps1
+$env:PYTHONPATH = (Resolve-Path .venv/layout-libs).Path
+$env:HF_HUB_OFFLINE = "1"
+$env:OMP_NUM_THREADS = "3"
+.\.venv\Scripts\python.exe scripts\check_layout.py
+```
+
+To reproduce the scan comparison without retraining, prepare the same synthetic dataset. Run OCR separately to keep peak memory down. Use a fresh PowerShell session for the default application after this experiment.
+
+```powershell
+.\.venv\Scripts\python.exe ml\local_layout.py --count 160 --seed 948
+.\.venv\Scripts\python.exe ml\evaluate_adapter.py --ocr-only
+.\.venv\Scripts\python.exe ml\evaluate_adapter.py
+```
+
+The next commands retrain the adapter and **replace the local checkpoint and reports**. Preserve any custom checkpoints before running them. Cached activations and OCR files are under `ml/data/local-948-160`. Use a fresh cache if images, labels, preprocessing or encoder weights change.
+
+```powershell
+.\.venv\Scripts\python.exe ml\fit_adapter.py
+.\.venv\Scripts\python.exe ml\evaluate_adapter.py
+.\.venv\Scripts\python.exe ml\plot_adapter.py
+```
+
+The [training loop](../ml/fit_adapter.py) reuses frozen activations from the final transformer block. For each first subtoken, it adds the learned low-rank projection to the original projection and residual, applies the tuned normalization and predicts a BIO tag. Test labels never enter optimization or checkpoint selection. The metric averages per-field F1 across supported fields with ground truth. The document metric requires every expected normalized value to match, and does not penalize extra predictions on absent fields. Field precision does account for extra predictions. Names are compared case-insensitively.
+
+The [training report](../ml/results/layout-adapter.json) and [OCR report](../ml/results/layout-ocr.json) use the same held-out examples. The rule and hybrid methods each matched 19 of 20 documents. The adapter alone matched 14. No real invoice performance was measured.
+
+## Dataset review
+
 | Dataset | Real or generated | Used for | Licence |
 | --- | --- | --- | --- |
 | [SROIE](https://huggingface.co/datasets/mp-02/sroie) | **Real** scanned receipts, 626 for training and 347 for the test | Noise and print quality of real scans | Not stated in this copy. Check the [challenge terms](https://rrc.cvc.uab.es/?ch=13) |
@@ -18,7 +52,7 @@ A dataset may not label every field. The training ignores the missing labels, so
 
 [FUNSD](https://guillaumejaume.github.io/FUNSD/) covers noisy scanned forms and entity relationships. It may help with form understanding, but its labels do not establish Indian GST performance. SROIE license uncertainty excludes it from the local run. The current experiments use only the project generator. [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) supplies optional sentence embeddings, independently of LayoutLMv3.
 
-## Train the model
+## Alternative full-model fine-tuning
 
 For native preparation use `.venv\Scripts\python ml\local_layout.py --count 24`. This verified six training layouts, one validation layout and one disjoint test layout. On a suitable training host install `backend/requirements-model.txt` in addition to the application requirements and run `.venv\Scripts\python ml\local_layout.py --count 800 --train`. The default seed is 421. Set MODEL_DIR to `ml/data/local-421-800/run/best` only after reviewing held-out results. The local training command and GPU path have not been validated here. The base checkpoint alone lacks the required invoice BIO labels.
 

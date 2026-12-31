@@ -1,12 +1,22 @@
 # Starts BillSahi and opens it in the browser. Press Ctrl+C to stop.
 #   powershell -ExecutionPolicy Bypass -File scripts\start.ps1
-param([int]$Port = 8000, [switch]$NoBrowser)
+param([int]$Port = 8000, [switch]$NoBrowser, [switch]$Layout)
 
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $venvPython = if ($IsLinux -or $IsMacOS) { ".venv/bin/python" } else { ".venv\Scripts\python.exe" }
 if (-not (Test-Path $venvPython) -or -not (Test-Path ".env")) {
     Write-Host "Run scripts\setup.ps1 first." -ForegroundColor Yellow
     exit 1
+}
+
+if ($Layout) {
+    foreach ($item in @(".venv/layout-libs/transformers", "models/layoutlmv3-base/model.safetensors", "models/gst-adapter/adapter.safetensors")) {
+        if (-not (Test-Path $item)) { throw "Missing $item. Run scripts\setup-layout.ps1 first." }
+    }
+    $env:PYTHONPATH = (Resolve-Path .venv/layout-libs).Path
+    $env:MODEL_DIR = (Resolve-Path models/gst-adapter).Path
+    $env:OMP_NUM_THREADS = "3"
+    $env:HF_HUB_OFFLINE = "1"
 }
 
 if (-not $NoBrowser) {

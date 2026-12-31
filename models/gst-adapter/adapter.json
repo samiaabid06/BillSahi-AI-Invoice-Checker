@@ -1,0 +1,30 @@
+{
+  "base": "microsoft/layoutlmv3-base",
+  "revision": "cfbbbff0762e6aab37086fdd4739ad14fe7d5db4",
+  "rank": 16,
+  "labels": [
+    "O",
+    "B-VENDOR_NAME",
+    "I-VENDOR_NAME",
+    "B-VENDOR_GSTIN",
+    "I-VENDOR_GSTIN",
+    "B-BUYER_NAME",
+    "I-BUYER_NAME",
+    "B-BUYER_GSTIN",
+    "I-BUYER_GSTIN",
+    "B-INVOICE_NUMBER",
+    "I-INVOICE_NUMBER",
+    "B-INVOICE_DATE",
+    "I-INVOICE_DATE",
+    "B-TAXABLE_AMOUNT",
+    "I-TAXABLE_AMOUNT",
+    "B-CGST",
+    "I-CGST",
+    "B-SGST",
+    "I-SGST",
+    "B-IGST",
+    "I-IGST",
+    "B-TOTAL",
+    "I-TOTAL"
+  ]
+}

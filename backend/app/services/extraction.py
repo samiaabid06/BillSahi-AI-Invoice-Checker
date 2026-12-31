@@ -280,6 +280,16 @@ def extract_with_rules(lines: list[Line]) -> Extraction:
     return Extraction(found, [item for page in sorted({x.page for x in lines}) for item in find_items([x for x in lines if x.page==page])], "rules")
 
 
+def merge_adapter(rules: dict[str, Found], adapter: dict[str, Found]) -> dict[str, Found]:
+    """Keep supported rule values. Route every new model suggestion to review."""
+    from dataclasses import replace
+    result = rules.copy()
+    for name, suggestion in adapter.items():
+        if name not in result and suggestion.confidence >= 0.80:
+            result[name] = replace(suggestion, source="adapter")
+    return result
+
+
 def extract(lines: list[Line], images: list) -> Extraction:
     """Use the trained model when there is one. The rules fill what the model did not find."""
     from . import layoutlm
@@ -293,4 +303,6 @@ def extract(lines: list[Line], images: list) -> Extraction:
         import logging
         logging.getLogger("billsahi").warning("Layout inference failed. Using field rules.")
         return rules
+    if layoutlm.engine_name() == "layoutlmv3-adapter":
+        return Extraction(merge_adapter(rules.fields, fields), rules.items, "layoutlmv3-adapter")
     return Extraction({**rules.fields, **fields}, rules.items, "layoutlmv3")

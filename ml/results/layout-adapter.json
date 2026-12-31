@@ -1,0 +1,248 @@
+{
+  "source": "synthetic GST, generator words and boxes",
+  "seed": 948,
+  "train": 120,
+  "validation": 20,
+  "test": 20,
+  "trainable_parameters": 265751,
+  "selected_epoch": 6,
+  "history": [
+    {
+      "epoch": 1,
+      "training_loss": 1.68534,
+      "validation_macro_f1": 0.7175
+    },
+    {
+      "epoch": 2,
+      "training_loss": 0.44456,
+      "validation_macro_f1": 0.8534
+    },
+    {
+      "epoch": 3,
+      "training_loss": 0.17047,
+      "validation_macro_f1": 0.9194
+    },
+    {
+      "epoch": 4,
+      "training_loss": 0.08513,
+      "validation_macro_f1": 0.9292
+    },
+    {
+      "epoch": 5,
+      "training_loss": 0.05239,
+      "validation_macro_f1": 0.9859
+    },
+    {
+      "epoch": 6,
+      "training_loss": 0.02845,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 7,
+      "training_loss": 0.02006,
+      "validation_macro_f1": 0.9977
+    },
+    {
+      "epoch": 8,
+      "training_loss": 0.01373,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 9,
+      "training_loss": 0.00979,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 10,
+      "training_loss": 0.00748,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 11,
+      "training_loss": 0.00587,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 12,
+      "training_loss": 0.00566,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 13,
+      "training_loss": 0.00486,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 14,
+      "training_loss": 0.00426,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 15,
+      "training_loss": 0.00376,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 16,
+      "training_loss": 0.00375,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 17,
+      "training_loss": 0.00255,
+      "validation_macro_f1": 1.0
+    },
+    {
+      "epoch": 18,
+      "training_loss": 0.00234,
+      "validation_macro_f1": 1.0
+    }
+  ],
+  "rules": {
+    "bills": 20,
+    "mean_f1": 1.0,
+    "all_fields_correct": 1.0,
+    "fields": {
+      "VENDOR_NAME": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "VENDOR_GSTIN": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "BUYER_NAME": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "BUYER_GSTIN": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "INVOICE_NUMBER": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "INVOICE_DATE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "TAXABLE_AMOUNT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "CGST": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 11
+      },
+      "SGST": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 11
+      },
+      "IGST": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 9
+      },
+      "TOTAL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      }
+    }
+  },
+  "adapter": {
+    "bills": 20,
+    "mean_f1": 1.0,
+    "all_fields_correct": 1.0,
+    "fields": {
+      "VENDOR_NAME": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "VENDOR_GSTIN": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "BUYER_NAME": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "BUYER_GSTIN": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "INVOICE_NUMBER": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "INVOICE_DATE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "TAXABLE_AMOUNT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      },
+      "CGST": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 11
+      },
+      "SGST": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 11
+      },
+      "IGST": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 9
+      },
+      "TOTAL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "bills": 20
+      }
+    }
+  },
+  "elapsed_seconds": 137.1
+}

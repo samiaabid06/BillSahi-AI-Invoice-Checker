@@ -13,6 +13,7 @@ function sureness(field,threshold) {
   if (field.source === "reviewer") return ["Checked by you", ""];
   if (!field.value) return ["Not found", ["cgst", "sgst", "igst", "buyer_name", "buyer_gstin","currency","po_number","payment_terms"].includes(field.name) ? "" : "low"];
   const percent = Math.floor(field.confidence * 100);
+  if (field.source === "adapter") return [`AI · ${percent}% · check`, "low"];
   return field.confidence < threshold ? [`${percent}%, check`, "low"] : [`${percent}% sure`, ""];
 }
 
@@ -94,7 +95,7 @@ export default function Review() {
     const before = toForm(bill);
     const fields = Object.fromEntries(Object.entries(form.fields).filter(([k, v]) => v !== before.fields[k]));
     // Only the explicit confirmation action verifies unchanged low-confidence fields.
-    if(!changed) for (const f of bill.fields) if (f.value && f.confidence < bill.threshold && !(f.name in fields)) fields[f.name] = form.fields[f.name];
+    if(!changed) for (const f of bill.fields) if (f.value && (f.confidence < bill.threshold || f.source === "adapter") && !(f.name in fields)) fields[f.name] = form.fields[f.name];
     const items = JSON.stringify(form.items) !== JSON.stringify(before.items)
       ? form.items.map((x) => ({ description: x.description, quantity: x.quantity === "" ? null : Number(x.quantity), tax:x.tax||null, rate: String(x.rate) || null, amount: String(x.amount) || null }))
       : undefined;
@@ -109,7 +110,7 @@ export default function Review() {
     navigate("/review", { state: { done: `${bill.vendor ?? bill.file_name}${bill.invoice_number ? `, ${bill.invoice_number}` : ""} was ${decision}.` } });
   });
 
-  const unsure = bill.fields.some((f) => f.value && f.confidence < bill.threshold && f.source !== "reviewer");
+  const unsure = bill.fields.some((f) => f.value && (f.confidence < bill.threshold || f.source === "adapter") && f.source !== "reviewer");
   return (
     <div className="page">
       <p className="back"><Link to="/review">Back to the list</Link></p>

@@ -254,7 +254,9 @@ export default function Dashboard() {
         <p className="muted">
           {data.extractor === "rules"
             ? "Field extraction uses rules. No LayoutLMv3 checkpoint is active."
-            : "Fields are read with the trained LayoutLMv3 model."}
+            : data.extractor === "layoutlmv3-adapter"
+              ? "LayoutLMv3 suggests missing fields for reviewer confirmation."
+              : "Fields are read with the trained LayoutLMv3 model."}
           {data.average_seconds && ` One bill takes ${data.average_seconds} seconds on average.`}
         </p>
         {data.engines.map((e) => (
@@ -272,7 +274,9 @@ export default function Dashboard() {
           <summary>Synthetic evaluation · separate from uploaded invoices</summary>
           {data.benchmarks.map((b) => (
             <p key={b.seed}>
-              {b.bills
+              {b.scores
+                ? `LayoutLMv3 · ${b.scans} OCR scans · Field macro F1 · Rules ${b.scores.rules.toFixed(3)} · Adapter ${b.scores.adapter.toFixed(3)} · Hybrid ${b.scores.hybrid.toFixed(3)}`
+                : b.bills
                 ? "OCR and rules · " +
                   b.bills +
                   " invoices · CER " +

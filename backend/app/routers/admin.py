@@ -36,7 +36,7 @@ def dashboard(db: Session = Depends(get_db)):
         "vendors": [{"name": name, "rupees": (total or 0) / 100, "total": format_amount(total or 0), "bills": bills} for name, total, bills in vendors],
         "waiting": [invoice_row(x).model_dump(mode="json") for x in waiting],
         "average_seconds": round(speed / 1000, 1) if speed else None,
-        "extractor": "layoutlmv3" if layoutlm.available() else "rules",
+        "extractor": layoutlm.engine_name(),
     }
 
 

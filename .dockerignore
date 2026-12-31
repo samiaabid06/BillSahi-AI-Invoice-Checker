@@ -11,6 +11,7 @@
 !ml/
 !ml/results/
 !ml/results/synthetic-*.json
+!ml/results/layout-ocr.json
 **/__pycache__/
 **/.env*
 
@@ -22,3 +23,4 @@ ml/assets/
 ml/notebooks/
 ml/results/*
 !ml/results/synthetic-*.json
+!ml/results/layout-ocr.json

@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 ca-cer
  && useradd --create-home --uid 10001 billsahi && mkdir data && chown billsahi data
 COPY backend/app backend/app
 COPY ml/results/synthetic-*.json ml/results/
+COPY ml/results/layout-ocr.json ml/results/
 COPY --from=web /web/dist frontend/dist
 USER billsahi
 EXPOSE 8000

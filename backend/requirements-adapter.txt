@@ -1,0 +1,12 @@
+# Windows overlay for the GST adapter. Install after requirements.txt using setup-layout.ps1.
+torch==2.8.0
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface-hub==0.36.0
+safetensors==0.8.0
+regex==2026.12.32
+sympy==1.14.0
+mpmath==1.4.1
+networkx==3.7
+jinja2==3.1.6
+markupsafe==3.0.4

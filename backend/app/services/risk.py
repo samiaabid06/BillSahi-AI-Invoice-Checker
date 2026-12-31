@@ -59,8 +59,11 @@ def _model():
     import onnxruntime as ort
 
     tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
-    tokenizer.padding = None
-    tokenizer = tokenizer.compile()
+    if hasattr(tokenizer, "compile"):
+        tokenizer.padding = None
+        tokenizer = tokenizer.compile()
+    else:
+        tokenizer.no_padding()
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 2
     return tokenizer, ort.InferenceSession(

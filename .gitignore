@@ -37,3 +37,10 @@ Thumbs.db
 !ml/results/synthetic-amounts.json
 .env.*
 !.env.example
+!models/gst-adapter/
+models/gst-adapter/*
+!models/gst-adapter/adapter.safetensors
+!models/gst-adapter/adapter.json
+!models/gst-adapter/README.md
+!ml/results/layout-adapter.json
+!ml/results/layout-ocr.json

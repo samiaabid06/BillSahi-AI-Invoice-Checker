@@ -17,6 +17,7 @@ from .formats import format_amount, gstin_problem, number_key, parse_amount
 
 KEY_FIELDS = ("vendor_name", "vendor_gstin", "invoice_number", "invoice_date", "taxable_amount", "total")
 FLAG_LABELS = {
+    "model_suggestion": "Verify model suggestion",
     "semantic":"Similar content", "quality":"Image quality", "conflict":"Conflicting totals",
     "anomaly":"Unusual spending pattern", "policy":"Manual approval", "currency":"Check currency",
     "order":"Order check", "supplier":"Supplier mismatch", "quantity":"Quantity mismatch", "price":"Price mismatch",
@@ -150,6 +151,9 @@ def check_history(db: Session, invoice: Invoice) -> list[Problem]:
 def run_checks(db: Session, invoice: Invoice, values: dict[str, str | None], confidence: dict[str, float], items: list[Item]) -> list[Problem]:
     settings=get_settings()
     extra=match_order(db,invoice,values,items)
+    for field in invoice.fields:
+        if field.source == "adapter":
+            extra.append(Problem("model_suggestion", f"LayoutLMv3 suggested {FIELD_LABELS[field.name]}. Confirm it against the source.", field.name))
     if invoice.quality_issue:
         extra.append(Problem("quality",invoice.quality_issue))
     if invoice.currency!="INR":
