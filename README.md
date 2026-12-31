@@ -5,6 +5,7 @@
   <p>
     <a href="#quick-start">Quick start</a> ·
     <a href="#product-tour">Screenshots</a> ·
+    <a href="#project-structure">Project structure</a> ·
     <a href="#evaluation">Evaluation</a> ·
     <a href="docs/api.md">API</a> ·
     <a href="docs/operations.md">Deployment</a>
@@ -70,16 +71,6 @@ An empty SQLite database starts with these three demo accounts. They share the i
 2. **Check the bill.** Compare totals, taxes, earlier invoices, purchase orders and delivered quantities. A risk score helps reviewers prioritize exceptions.
 3. **Record the decision.** A reviewer can correct values, approve or reject the invoice. The dashboard shows spend, open issues and processing times.
 
-| Folder | What to look at |
-| --- | --- |
-| [frontend](frontend/src) | React pages for uploading, reviewing and reporting |
-| [backend](backend/app) | FastAPI routes, invoice checks, storage and tests in [backend/tests](backend/tests) |
-| [ml](ml) and [models](models) | Training scripts, evaluation reports and the saved adapter |
-| [samples](samples) | Fictional invoices for a demo |
-| [scripts](scripts) | Windows setup, startup and verification |
-| [docs](docs) | Architecture, screenshots and operating instructions |
-| [deploy](deploy) | Optional Docker configuration for future hosting |
-
 <details>
 <summary>Decision flow and technical architecture</summary>
 
@@ -124,6 +115,47 @@ Risk scores range from **0 to 100**. Low covers 0–29, medium 30–59 and high 
 Read the [architecture notes](docs/architecture.md), [API reference](docs/api.md) and [environment settings](env-contract.md).
 
 </details>
+
+## Project structure
+
+The tree shows the main folders and the files you’ll use most often.
+
+```text
+BillSahi-AI-Invoice-Checker/
+├── backend/                   FastAPI application
+│   ├── app/
+│   │   ├── main.py            API entry point and worker startup
+│   │   ├── routers/           Uploads, reviews, purchasing and admin endpoints
+│   │   ├── services/          OCR, field extraction, risk checks and reporting
+│   │   └── models.py          Database tables and relationships
+│   └── tests/                 Unit and integration tests
+├── frontend/                  React web application
+│   ├── public/                BillSahi logos and icons
+│   └── src/
+│       ├── App.jsx            Navigation and role-based routes
+│       └── pages/             Upload, review, purchasing and dashboard screens
+├── ml/                        Model development and evaluation
+│   ├── billsahi_ml/           Data preparation and training utilities
+│   ├── fit_adapter.py         LayoutLMv3 fine-tuning
+│   ├── notebooks/             Dataset and training experiments
+│   └── results/               Measured results on synthetic data
+├── models/
+│   └── gst-adapter/           Trained adapter weights, labels and model card
+├── samples/                   Fictional invoices for demos and testing
+├── scripts/
+│   ├── setup.ps1              Install dependencies on Windows
+│   ├── start.ps1              Start the local application
+│   └── test.ps1               Run automated tests
+├── docs/                      Architecture, API, training and operations guides
+│   └── screenshots/           Images shown in this README
+├── deploy/                    Optional Docker and PostgreSQL setup for hosting
+├── .github/workflows/         Automated checks on Windows and Linux
+├── .env.example               Configuration template without credentials
+├── env-contract.md            Environment variables and defaults
+└── README.md                  Setup instructions and project overview
+```
+
+**Follow one invoice through the code.** Start with the [upload screen](frontend/src/pages/Upload.jsx), follow the [upload endpoint](backend/app/routers/invoices.py) into the [processing pipeline](backend/app/services/pipeline.py), then see how a reviewer [checks and corrects the result](frontend/src/pages/Review.jsx).
 
 ## Evaluation
 
