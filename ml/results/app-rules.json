@@ -1,0 +1,101 @@
+{
+  "bills": 100,
+  "seed": 2026,
+  "extractor": "rules",
+  "fields": {
+    "vendor_name": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 100
+    },
+    "vendor_gstin": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 100
+    },
+    "buyer_name": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 100
+    },
+    "buyer_gstin": {
+      "precision": 1.0,
+      "recall": 0.99,
+      "f1": 0.995,
+      "bills": 100
+    },
+    "invoice_number": {
+      "precision": 1.0,
+      "recall": 0.99,
+      "f1": 0.995,
+      "bills": 100
+    },
+    "invoice_date": {
+      "precision": 1.0,
+      "recall": 0.99,
+      "f1": 0.995,
+      "bills": 100
+    },
+    "taxable_amount": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 100
+    },
+    "cgst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 72
+    },
+    "sgst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 72
+    },
+    "igst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 28
+    },
+    "total": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 100
+    }
+  },
+  "flags": {
+    "duplicate": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 10
+    },
+    "total_mismatch": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 10
+    },
+    "gstin_invalid": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 10
+    }
+  },
+  "decisions": {
+    "all fields correct": 97,
+    "auto-approved": 67,
+    "auto-approved with an error": 1,
+    "correct bills": 70,
+    "correct bills auto-approved": 67
+  },
+  "average_seconds": 4.5
+}

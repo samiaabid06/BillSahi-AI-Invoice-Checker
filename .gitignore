@@ -1,0 +1,39 @@
+# Secrets
+.env
+
+# Your data: database, uploads and page images
+data/
+*.db
+*.db-*
+corrections.jsonl
+
+# Real invoices, for the final test only
+my-bills/
+
+# Trained models and datasets
+models/*
+!models/README.md
+ml/data/
+ml/results/*
+!ml/results/app-rules.json
+*.safetensors
+*.pt
+
+# Tools
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+frontend/dist/
+
+# System
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+!ml/results/synthetic-rules-7301-30.json
+.ruff_cache/
+!ml/results/synthetic-amounts.json
+.env.*
+!.env.example

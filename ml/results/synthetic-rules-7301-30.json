@@ -1,0 +1,123 @@
+{
+  "bills": 30,
+  "seed": 7301,
+  "extractor": "rules",
+  "fields": {
+    "vendor_name": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 30
+    },
+    "vendor_gstin": {
+      "precision": 0.967,
+      "recall": 0.967,
+      "f1": 0.967,
+      "bills": 30
+    },
+    "buyer_name": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 30
+    },
+    "buyer_gstin": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 30
+    },
+    "invoice_number": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 30
+    },
+    "invoice_date": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 30
+    },
+    "taxable_amount": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 30
+    },
+    "cgst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 20
+    },
+    "sgst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 20
+    },
+    "igst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 10
+    },
+    "total": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 30
+    }
+  },
+  "flags": {
+    "duplicate": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 3
+    },
+    "total_mismatch": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 3
+    },
+    "gstin_invalid": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "bills": 3
+    }
+  },
+  "decisions": {
+    "all fields correct": 29,
+    "auto-approved": 21,
+    "auto-approved with an error": 0,
+    "correct bills": 21,
+    "correct bills auto-approved": 21
+  },
+  "average_seconds": 2.825,
+  "source": "synthetic",
+  "completed": 30,
+  "cer": 0.21784793409219547,
+  "wer": 0.28675213675213673,
+  "exact_all_fields": 0.9666666666666667,
+  "line_accuracy": 0.9925925925925926,
+  "planted_rules": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "average_precision": 1.0,
+    "confusion": [
+      [
+        21,
+        0
+      ],
+      [
+        0,
+        9
+      ]
+    ]
+  }
+}

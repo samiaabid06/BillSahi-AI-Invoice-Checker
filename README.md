@@ -1,0 +1,168 @@
+<div align="center">
+  <img src="frontend/public/billsahi-logo.svg" width="245" alt="BillSahi">
+  <h1>Invoice Processing &amp; Risk Intelligence</h1>
+  <p>From a scanned GST invoice to an auditable accounts payable decision.</p>
+  <p>
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#product-tour">Screenshots</a> ·
+    <a href="#evaluation">Evaluation</a> ·
+    <a href="docs/api.md">API</a> ·
+    <a href="docs/operations.md">Deployment</a>
+  </p>
+</div>
+
+**BillSahi** helps accounts teams review Indian GST invoices. It reads PDFs and photos, reconciles line items and taxes, and compares bills with purchase orders and goods receipts. Reviewers can see the original document beside the extracted values, correct mistakes and record why they approved or rejected a bill.
+
+**Runs locally on Windows. Docker is optional.** The default setup uses SQLite and CPU-based OCR. It requires no WSL, GPU or paid API. BillSahi records decisions and never initiates payments.
+
+[![BillSahi home page showing the invoice checking workflow](docs/screenshots/upgrade/home.png)](docs/screenshots/upgrade/home.png)
+
+## Product tour
+
+The screenshots below come from a Playwright run using [fictional invoices](samples/README.md). Select an image to inspect it at full resolution.
+
+| 01 · Batch upload | 02 · Purchasing |
+| --- | --- |
+| [![Upload queue showing OCR progress and invoice statuses](docs/screenshots/upgrade/upload.png)](docs/screenshots/upgrade/upload.png) | [![Purchase order and goods receipt register](docs/screenshots/upgrade/orders.png)](docs/screenshots/upgrade/orders.png) |
+| Upload several PDF, PNG or JPEG files and follow each job. | Record agreed prices, ordered units and partial deliveries. |
+
+| 03 · Invoice review | 04 · Financial dashboard |
+| --- | --- |
+| [![Invoice preview beside extracted fields, confidence and risk flags](docs/screenshots/upgrade/review.png)](docs/screenshots/upgrade/review.png) | [![Dashboard showing financial exposure, monthly spend, vendor rankings and searchable invoice register](docs/screenshots/upgrade/dashboard.png)](docs/screenshots/upgrade/dashboard.png) |
+| Select a field to locate it on the invoice. Save corrections to rerun checks. | Inspect pending exposure, approved spend and vendor risk. Export records as CSV or Excel. |
+
+<details>
+<summary><strong>Sign-in and role management screenshots</strong></summary>
+
+| Sign in | Manage accounts |
+| --- | --- |
+| ![BillSahi sign-in form](docs/screenshots/upgrade/login.png) | ![User management and role assignments](docs/screenshots/upgrade/users.png) |
+
+</details>
+
+## Quick start
+
+Install [Python 3.12](https://www.python.org/downloads/), [Node.js 24](https://nodejs.org/) and Git. Run these commands in Windows PowerShell.
+
+```powershell
+git clone https://github.com/samiaabid06/BillSahi-AI-Invoice-Checker.git
+cd BillSahi-AI-Invoice-Checker
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -Dev -Semantic
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1
+```
+
+Open [BillSahi](http://127.0.0.1:8000) or the [interactive API documentation](http://127.0.0.1:8000/api/docs). Press **Ctrl+C** in the server terminal to stop it.
+
+Setup creates a project virtual environment, builds the frontend and generates a private `.env` file on first use. Omit `-Semantic` to skip the optional MiniLM download. Omit `-Dev` if you do not need the test tools.
+
+### Try a duplicate invoice
+
+1. Sign in as `uploader@company.example` using the initial `SEED_PASSWORD` in your local `.env`. Select **Demo batch**.
+2. Upload [the original PDF](samples/01-correct.pdf). Wait for processing, then upload [the photographed copy](samples/02-duplicate-photo.jpg).
+3. Sign in as `reviewer@company.example`. Open the flagged copy, compare its invoice number with the original and record a decision.
+4. Sign in as `admin@company.example` to inspect the dashboard, download the register or create an accountant account.
+
+An empty SQLite database starts with these three demo accounts. They share the initial password. Use separate accounts and unique passwords before processing private documents. A fresh PostgreSQL database creates only the bootstrap administrator.
+
+## How decisions work
+
+```mermaid
+flowchart LR
+    A[PDF or photo] --> B[Preprocessing and OCR]
+    B --> C[Fields and line items]
+    C --> D[GST and risk checks]
+    P[Purchase order and receipts] --> D
+    D --> E{All checks and policy pass?}
+    E -->|Yes| F[Automatic approval]
+    E -->|No| G[Reviewer]
+    G -->|Correct| D
+    G -->|Decide| H[Approve or reject]
+    F --> I[Audit history and analytics]
+    H --> I
+```
+
+| Check | Evidence used |
+| --- | --- |
+| Document quality | Contrast, blur, OCR confidence and conflicting grand totals |
+| GST and arithmetic | GSTIN checksum, tax split, quantities, unit rates, taxable value and total |
+| Duplicate detection | File hash, vendor and invoice number, fuzzy text and optional MiniLM similarity |
+| Vendor anomalies | Historical approved amounts, z-score and Isolation Forest with sufficient history |
+| Three-way matching | Supplier identity, line descriptions, agreed prices, ordered and received quantities |
+
+Risk scores range from **0 to 100**. Low covers 0–29, medium 30–59 and high 60–100. Each distinct flag contributes a configurable weight. A flag asks for review and does not establish fraud. Automatic approval requires zero flags and a passing policy. Set `AUTO_APPROVE=false` for manual review or `REQUIRE_PO=true` to require three-way matching.
+
+## Architecture
+
+| Layer | Implementation |
+| --- | --- |
+| Web interface | React, Vite, React Router, Recharts |
+| API and processing | Python, FastAPI, Pydantic, single background worker |
+| Document intelligence | PDFium, OpenCV, RapidOCR, ONNX Runtime and field extraction rules |
+| Risk models | RapidFuzz, optional MiniLM embeddings and scikit-learn Isolation Forest |
+| Persistence | SQLAlchemy, SQLite locally, PostgreSQL via psycopg, startup migrations |
+| Access control | Uploader, accountant, reviewer and admin roles, bcrypt and HTTP-only session cookies |
+| Testing | pytest, Playwright and a native PostgreSQL smoke test |
+
+Read the [architecture notes](docs/architecture.md), [API reference](docs/api.md) and [environment settings](env-contract.md).
+
+## Evaluation
+
+**All reported model results are synthetic.** These are reproducible development checks on generated data. Real-world accuracy remains unmeasured.
+
+### Invoice extraction
+
+The [OCR and rules evaluation](ml/results/synthetic-rules-7301-30.json) processed 30 fictional invoices across familiar layouts. The core fields cover vendor and buyer names and GSTINs, invoice number, date, taxable value, CGST, SGST, IGST and total.
+
+| Metric | Measured result |
+| --- | ---: |
+| All 11 core fields exact | 29/30 (96.67%) |
+| Exact line items by row position | 99.26% |
+| Character error rate | 21.78% |
+| Word error rate | 28.68% |
+| Planted duplicates, incorrect totals and invalid GSTINs found | 9/9 |
+| Mean worker processing time | 2.825 s |
+
+Transcription error includes reading-order differences. Line matching compares description, quantity, rate and net amount. The evaluation excludes currency, purchase order references, payment terms and line taxes.
+
+### Vendor amount anomalies
+
+The [Isolation Forest evaluation](ml/results/synthetic-amounts.json) used 240 earlier training amounts and 160 held-out events across four simulated vendors. At a threshold of 0.65, the detector found 27 of 32 planted anomalies and raised seven false positives.
+
+| Precision | Recall | F1 | PR-AUC |
+| ---: | ---: | ---: | ---: |
+| 0.794 | 0.844 | 0.818 | 0.898 |
+
+### Reproduce the checks
+
+The local Windows verification completed **72 pytest tests** and the Chromium workflow. The browser script uses a temporary database and regenerates the screenshots shown above.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend/tests -q
+.\.venv\Scripts\python.exe -m playwright install chromium --only-shell
+.\.venv\Scripts\python.exe scripts\take_screenshots.py
+.\.venv\Scripts\python.exe ml\evaluate_app.py --bills 30 --seed 7301
+.\.venv\Scripts\python.exe ml\evaluate_amounts.py
+```
+
+### Training and datasets
+
+The default field extractor uses OCR and rules. The repository includes a [LayoutLMv3 training pipeline](ml/billsahi_ml/train.py) and [notebooks](ml/notebooks), with no fine-tuned checkpoint or measured LayoutLMv3 score. Run `.venv\Scripts\python ml\local_layout.py --count 24` to prepare synthetic examples with separate training, validation and test layouts.
+
+See [datasets, licensing and training instructions](docs/training.md) for the public dataset review, optional training setup and evaluation methodology.
+
+## Deployment
+
+**Docker is optional.** The PowerShell commands above run the full application directly on Windows. For a persistent server, configure PostgreSQL through `DB_URL` and keep uploaded files in a private, persistent `DATA_DIR`. Use one application worker, HTTPS and secure cookies. Back up the database and document storage together.
+
+For an optional container setup, prepare `.env`, set a private URL-safe `POSTGRES_PASSWORD` in your shell and run `docker compose up --build -d`. See the [operations guide](docs/operations.md) for configuration, volumes and shutdown. Container builds require separate verification.
+
+## Current limits
+
+- Extraction targets printed English invoices. Handwriting, inconsistent layouts and ambiguous currencies require review.
+- The purchasing workflow accepts partial deliveries and expects one complete invoice per order. Split invoicing and returns remain future work.
+- GSTIN checks validate structure and checksum. Live registration status requires separate verification.
+- Risk thresholds need calibration on authorized invoices before operational use.
+
+---
+
+**Developed by [Samia Abid](https://github.com/samiaabid06)**

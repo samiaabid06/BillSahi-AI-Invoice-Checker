@@ -1,0 +1,7 @@
+# For Google Colab, which already has PyTorch, NumPy, Pillow and Matplotlib.
+datasets==5.2.0
+transformers==5.27.1
+fastapi
+pydantic-settings
+rapidfuzz
+sqlalchemy

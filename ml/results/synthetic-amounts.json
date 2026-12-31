@@ -1,0 +1,23 @@
+{
+  "source": "synthetic",
+  "seed": 731,
+  "train": 240,
+  "test": 160,
+  "skipped": 0,
+  "threshold": 0.65,
+  "precision": 0.7941176470588235,
+  "recall": 0.84375,
+  "f1": 0.8181818181818182,
+  "pr_auc": 0.8982922211140753,
+  "average_precision": 0.9030741147161736,
+  "confusion": [
+    [
+      121,
+      7
+    ],
+    [
+      5,
+      27
+    ]
+  ]
+}
